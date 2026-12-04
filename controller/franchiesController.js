@@ -6,6 +6,7 @@ import {
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 import { database } from "../db/database.js";
+import bcrypt from "bcrypt";
 dotenv.config();
 export const regFranchies = async (req, res) => {
   try {
@@ -175,6 +176,62 @@ export const logout = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       message: error.message,
+    });
+  }
+};
+
+
+// password changed
+export const changeAdminPassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (
+      typeof currentPassword !== "string" ||
+      typeof newPassword !== "string" ||
+      !currentPassword ||
+      !newPassword
+    ) {
+      return res.status(400).json({
+        message: "Current password and new password are required",
+      });
+    }
+
+    const [users] = await database.query(
+      "SELECT password FROM franchies WHERE id = ? LIMIT 1",
+      [req.user.id],
+    );
+
+    if (users.length === 0) {
+      return res.status(404).json({
+        message: "Admin account not found",
+      });
+    }
+
+    const isCurrentPasswordValid = await bcrypt.compare(
+      currentPassword,
+      users[0].password,
+    );
+
+    if (!isCurrentPasswordValid) {
+      return res.status(400).json({
+        message: "Current password is incorrect",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await database.query(
+      "UPDATE franchies SET password = ? WHERE id = ?",
+      [hashedPassword, req.user.id],
+    );
+
+    return res.status(200).json({
+      message: "Password changed successfully",
+    });
+  } catch (error) {
+    console.error("changeAdminPassword error:", error);
+    return res.status(500).json({
+      message: "Failed to change password",
     });
   }
 };

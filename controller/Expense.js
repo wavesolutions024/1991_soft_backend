@@ -7,9 +7,11 @@ export const addExpense = async (req, res) => {
     const receipt = req.file?.filename;
     const franchiesCode = req.user.franchiesId;
 
-    const { expenseType, amount, description, paymentMethod } = payload;
+    const { expenseType, amount, description, paymentMethod,date } = payload;
 
     let fileUrl = `https://backend.1991tattoos.com/images/receipts/${receipt}`;
+
+    
 
     
 
@@ -25,9 +27,10 @@ export const addExpense = async (req, res) => {
         amount,
         description,
         paymentMethod,
-        recietImage
+        recietImage,
+        date
       )
-      VALUES (?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `;
 
     const values = [
@@ -37,6 +40,7 @@ export const addExpense = async (req, res) => {
       description,
       paymentMethod,
       fileUrl,
+      date
     ];
 
     const [response] = await database.query(query, values);
@@ -81,8 +85,8 @@ export const getAllExpense = async (req, res) => {
       `SELECT COUNT(*) AS total 
        FROM expenses
        WHERE franchiesCode = ?
-       AND MONTH(created_at) = ?
-       AND YEAR(created_at) = ?`,
+       AND MONTH(COALESCE(date, created_at)) = ?
+       AND YEAR(COALESCE(date, created_at)) = ?`,
       [franchiesCode, month, year]
     );
 
@@ -92,15 +96,18 @@ export const getAllExpense = async (req, res) => {
     const [response] = await database.query(
       `SELECT * FROM expenses
        WHERE franchiesCode = ?
-       AND MONTH(created_at) = ?
-       AND YEAR(created_at) = ?
-       ORDER BY created_at DESC
+      AND MONTH(COALESCE(date, created_at)) = ?
+      AND YEAR(COALESCE(date, created_at)) = ?
+      ORDER BY COALESCE(date, created_at) DESC
        LIMIT ? OFFSET ?`,
       [franchiesCode, month, year, limit, offset]
     );
 
     return res.status(200).json({
-      data: response,
+      data: response.map((expense) => ({
+        ...expense,
+        date: expense.date ?? expense.created_at,
+      })),
       pagination: {
         total,
         page,

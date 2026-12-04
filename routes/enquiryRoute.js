@@ -13,7 +13,7 @@ import {
 export const enquiryRoute = express.Router();
 
 enquiryRoute.post("/add", token, addEnquiry);
-enquiryRoute.patch("/updateStatus", token, verifyRole, updateEnquiryStatus);
+enquiryRoute.patch("/updateStatus", token, updateEnquiryStatus);
 enquiryRoute.get("/getAllEnquiry", token, getAllEnquiry);
 enquiryRoute.get("/getEnquiryById", token, getEnquiryById);
 enquiryRoute.put("/updateEnquiry", token, updateEnquiry);

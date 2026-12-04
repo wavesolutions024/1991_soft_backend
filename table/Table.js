@@ -161,6 +161,7 @@ const whatsapp_message_logs = `CREATE TABLE IF NOT EXISTS whatsapp_message_logs 
 
 const expenses = `CREATE TABLE IF NOT EXISTS expenses (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    date DATE NULL,
     franchiesCode INT NOT NULL,
     expenseType VARCHAR(255) NOT NULL,
     amount DECIMAL(10,2) NOT NULL,

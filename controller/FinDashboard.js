@@ -20,8 +20,8 @@ export const dashboardCtrlStats = async (req, res) => {
     const [countExpenseResonse] = await database.query(
       `SELECT COALESCE(SUM(expenses.amount), 0) AS 
       totalExpenses FROM expenses WHERE expenses.franchiesCode = ? AND 
-      MONTH(expenses.created_at) = ? AND 
-      YEAR(expenses.created_at) = ?`,
+      MONTH(COALESCE(expenses.date, expenses.created_at)) = ? AND
+      YEAR(COALESCE(expenses.date, expenses.created_at)) = ?`,
       [franchiesCode, month, year],
     );
 
@@ -73,12 +73,12 @@ export const dashboardCtrlStats = async (req, res) => {
 
       LEFT JOIN (
         SELECT
-          MONTH(expenses.created_at) AS month,
+          MONTH(COALESCE(expenses.date, expenses.created_at)) AS month,
           SUM(expenses.amount) AS totalExpenses
         FROM expenses
         WHERE expenses.franchiesCode = ?
-          AND YEAR(expenses.created_at) = ?
-        GROUP BY MONTH(expenses.created_at)
+          AND YEAR(COALESCE(expenses.date, expenses.created_at)) = ?
+        GROUP BY MONTH(COALESCE(expenses.date, expenses.created_at))
       ) AS expense
         ON expense.month = months.month
 
