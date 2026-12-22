@@ -1,9 +1,27 @@
 import cron from "node-cron";
+import { database } from "../db/database.js";
 import { sendBirthdayNotification } from "../services/WhatsappService.js";
 import {
   getTodayBirthdayCustomers,
   getUpcomingBirthdayCustomers,
 } from "../controller/NotificationController.js";
+
+cron.schedule("* * * * *", async () => {
+  try {
+    const [result] = await database.query(
+      `UPDATE clients
+       SET access = TRUE
+       WHERE access = FALSE
+         AND created_at <= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 10 MINUTE)`
+    );
+
+    if (result.affectedRows > 0) {
+      console.log(`Enabled access for ${result.affectedRows} clients.`);
+    }
+  } catch (error) {
+    console.error("Client access cron error:", error);
+  }
+});
 
 cron.schedule(
   "0 10 * * *",

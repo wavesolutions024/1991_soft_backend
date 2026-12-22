@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 module.exports = {
   apps: [
     {
@@ -22,7 +24,12 @@ module.exports = {
         WHATSAPP_BUSINESS_ACCOUNT_ID:"1117014760662587", 
         WHATSAPP_PHONE_NUMBER_ID:"1343549445488835",
         META_GRAPH_VERSION:"v23.0",
-        META_APP_ID:"4507499142871543"
+        META_APP_ID:"4507499142871543",
+        TWILIO_SID: process.env.TWILIO_SID,
+        TWILIO_ACCOUNT_SID: process.env.TWILIO_ACCOUNT_SID,
+        TWILIO_TOKEN: process.env.TWILIO_TOKEN,
+        TWILIO_SECRET: process.env.TWILIO_SECRET,
+        TWILIO_WHATSAPP_FROM: process.env.TWILIO_WHATSAPP_FROM,
       },
       error_file: "./logs/err.log",
       out_file: "./logs/out.log",
