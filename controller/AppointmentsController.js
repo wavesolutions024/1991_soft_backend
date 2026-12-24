@@ -219,3 +219,61 @@ export const statusAppoinment = async (req, res) => {
       });
   }
 };
+
+
+export const addWebsiteAppointment = async (req, res) => {
+  try {
+    const { name, date,service, time, contactNumber, advanceAmount, visitPlatform,referallName,franchiesCode } =
+      req.body;
+
+
+   
+
+    if (!name) return res.status(400).json({ message: "Name is required" });
+    if (!date) return res.status(400).json({ message: "Date is required" });
+    if (!time) return res.status(400).json({ message: "Time is required" });
+    if (!contactNumber)
+      return res.status(400).json({ message: "Contact number is required" });
+
+    const payload = {
+      name,
+      date,
+      service,
+      time,
+      contactNumber,
+      advanceAmount,
+      visitPlatform,
+      referallName
+    };
+
+    const response = await addAppointmentService(payload, franchiesCode);
+
+    if (response.success) {
+      await sendTattooAppoinmentConfirmation({
+        franchiesCode: franchiesCode,
+        name: name,
+        date: date,
+        time: time,
+        advance: advanceAmount,
+        customerPhone: contactNumber,
+      });
+      await database.query(
+        `INSERT INTO logs (franchiesCode,user,service,action,tableNames) VALUES (?,?,?,?,?)`,
+        [
+          franchiesCode,
+          "Website",
+          "Appointments",
+          "add",
+          JSON.stringify(payload),
+        ],
+      );
+
+      return res.status(200).json({ message: response.message });
+    }
+
+    return res.status(500).json({ message: response.message });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: error.message });
+  }
+};
